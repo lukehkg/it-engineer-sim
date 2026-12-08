@@ -62,3 +62,12 @@
 - **Patience bar overlap:** bar covered the speech-bubble tail → moved down to `y-72` (between tail and coworker head).
 - **Bubble readability:** bubbles widened `124×48 → 140×52`, label wrap width `74 → 88` — ticket names no longer wrap awkwardly.
 - Fixed screenshot committed; verified live on game.ai-daily.uk (new bundle index-D0yxWJr4.js contains all fixes).
+
+## 2026-12-08 — v2.2: AI Quiz on the main menu
+
+- **Main menu → 🧠 AI QUIZ** — topic selection (HARDWARE / NETWORK / WEB / MIXED), then **GLM writes 5 fresh multiple-choice questions** via the new `POST /api/quiz` endpoint (`server/index.ts`: strict JSON prompt → parse + shape validation → validated questions; on any failure the server falls back to a built-in offline pool, and the client has a second offline pool in `src/data/quizFallback.ts` so the mode works even on static hosting).
+- **QuizScene** (`src/scenes/QuizScene.ts`): animated "AI is writing your questions" loading state, A–D choice buttons, correct/wrong flash + explanation line, streak bonus (+25 per extra streak step), score, results panel with personal-best save (`it-sim-quiz-best`).
+- Menu: new purple **AI QUIZ** button wired to the scene; `main.ts` registers `QuizScene`.
+- Hardening: `pick()` tolerates null text objects; GLM JSON validated before use (invalid → fallback pool).
+- **Verified:** local GLM generation returned 5 real questions per topic (e.g. "What does 'RAM' stand for?" with 4 valid choices); answering through the real click path awards +100 & streak; deployed to game.ai-daily.uk and confirmed live (new bundle index-DZorlMXS.js, quiz scene boots and generates on the domain).
+

@@ -15,6 +15,8 @@
 | ![Menu](docs/screenshots/01-menu.jpeg) | ![Office](docs/screenshots/02-office-bot.jpeg) |
 | **Fix Mini-Game** | **Who Fixed Most?** |
 | ![Mini-game](docs/screenshots/03-minigame.jpeg) | ![Ranking](docs/screenshots/04-ranking.jpeg) |
+| **🧠 AI Quiz** | |
+| ![AI Quiz](docs/screenshots/06-quiz-question.jpeg) | |
 
 ---
 
@@ -32,6 +34,8 @@ You are the office IT Engineer. Coworkers raise help tickets:
 | 🔥 Server Fire | extinguisher → swap PSU → power on → quiz |
 
 - **Cooking Mama loop** — each ticket is a timed step mini-game; faster = higher quality = more points
+- **🤖 Bot helpers** — every 5 player fixes recruits a temporary bot for 3 minutes (max 4)
+- **🧠 AI Quiz** — from the main menu, pick a topic (Hardware / Network / Web / Mixed) and answer **fresh questions written by AI** every round; streaks give bonus points, personal best saved. Works fully offline via a built-in question pool.
 - **❄️ Freeze Time / 🐢 Slow Moment** — two golden buttons with a shared 25s cooldown
 - **Speed ramp** — tickets spawn faster with every completed fix (8s → 3.5s)
 - **3 hearts** — expired patience or failed fix = heart lost
