@@ -3,16 +3,12 @@ title: IT Engineer Sim
 emoji: 🖥️
 colorFrom: blue
 colorTo: green
-sdk: docker
-app_port: 7860
 pinned: false
 ---
 
 # 🖥️ IT Engineer Sim — Office Help Desk
 
 **Cooking Mama-style office IT repair game.** Everyone in the office needs IT help — fix tickets one by one before your hearts run out!
-
-🎮 **Play now:** [uklukie-ai-game-engineer.hf.space](https://uklukie-ai-game-engineer.hf.space)
 
 ---
 
@@ -39,7 +35,7 @@ You are the office IT Engineer. Coworkers raise help tickets:
 
 - **Phaser 3** (2D canvas game engine) + **TypeScript** + **Vite**
 - **Node 22** zero-dependency server (esbuild bundle): AI hints via z.ai GLM with offline fallbacks, score persistence, static hosting
-- **Docker** → deployed on **Hugging Face Spaces** (`sdk: docker`, port 7860)
+- **Docker** deployment (port 7860)
 
 ## Project Layout
 
@@ -75,10 +71,9 @@ npm start          # serves on http://localhost:7860
 ## Environment (`.env`)
 
 ```
-ZAI_API_KEY=...            # platform 1 — z.ai
+ZAI_API_KEY=...            # z.ai — GLM hint generation
 ZAI_API_BASE=https://api.z.ai/api/paas/v4
 ZAI_MODEL=glm-4.7-flash
-HF_TOKEN=...               # platform 2 — Hugging Face (deploy only)
 ```
 
 Without `ZAI_API_KEY` the game still runs — the hint endpoint falls back to built-in static hints.
@@ -90,12 +85,9 @@ Without `ZAI_API_KEY` the game still runs — the hint endpoint falls back to bu
 - ❄️ / 🐢 golden buttons freeze or slow the whole office — 25s shared cooldown.
 - 3 hearts, 5:00 shift. Survive it, then claim your TOP 10 spot.
 
-## Deploy to Hugging Face Spaces
+## Deploy
 
-1. Create a Space → SDK: **Docker**.
-2. Push this repo (README front-matter already configured: `sdk: docker`, `app_port: 7860`).
-3. In Space settings → **Secrets** → add `ZAI_API_KEY`.
-4. Game goes live at `https://<user>-<space>.hf.space`.
+Docker deployment is configured in `Dockerfile` + `docker-compose.yml` (port 7860).
 
 ## Roadmap
 

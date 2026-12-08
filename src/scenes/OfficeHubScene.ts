@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
-import { ActiveTicket, MiniGameResult } from '../types';
+import { ActiveTicket, MiniGameResult, WorkerStat } from '../types';
 import { TICKETS } from '../data/tickets';
 import { ITGuy } from '../entities/ITGuy';
 import { Coworker } from '../entities/Coworker';
+import { BotHelper } from '../entities/BotHelper';
 import { TicketQueue } from '../ui/TicketQueue';
 import { GoldenButtons } from '../ui/GoldenButtons';
 import { HUD } from '../ui/HUD';
@@ -13,6 +14,8 @@ const H = 640;
 const SHIFT_SEC = 300;
 const PATIENCE_SEC = 30;
 const MAX_ACTIVE = 4;
+const MAX_BOTS = 4;
+const RECRUIT_EVERY = 5; // player fixes per bot recruit
 
 /** Top-down office — coworkers raise tickets, IT Guy serves them one by one. */
 export class OfficeHubScene extends Phaser.Scene {
@@ -21,6 +24,8 @@ export class OfficeHubScene extends Phaser.Scene {
   private queue!: TicketQueue;
   private golden!: GoldenButtons;
   private hud!: HUD;
+  private bots: BotHelper[] = [];
+  private playerName = 'TRAINER';
 
   private spawnTimer = 2;
   private spawnInterval = 8;
@@ -31,6 +36,8 @@ export class OfficeHubScene extends Phaser.Scene {
   private serving = false;
   private gameOver = false;
   private lastDefId = '';
+  private playerFixes = 0;
+  private workerStats: WorkerStat[] = [];
   private playBounds = new Phaser.Geom.Rectangle(30, 100, 710, 500);
 
   constructor() {
@@ -40,6 +47,7 @@ export class OfficeHubScene extends Phaser.Scene {
   init(): void {
     // reset per-shift state — runs on every scene start / restart
     this.desks = [];
+    this.bots = [];
     this.spawnTimer = 2;
     this.spawnInterval = 8;
     this.completed = 0;
@@ -49,6 +57,9 @@ export class OfficeHubScene extends Phaser.Scene {
     this.serving = false;
     this.gameOver = false;
     this.lastDefId = '';
+    this.playerFixes = 0;
+    this.playerName = (localStorage.getItem('it-sim-player') || 'TRAINER').slice(0, 10).toUpperCase();
+    this.workerStats = [{ name: this.playerName, fixes: 0, points: 0 }];
   }
 
   create(): void {
@@ -67,7 +78,7 @@ export class OfficeHubScene extends Phaser.Scene {
     this.golden = new GoldenButtons(this);
     this.queue = new TicketQueue(this, (deskIndex) => this.serve(deskIndex));
 
-    this.add.text(30, 74, 'OFFICE HELP DESK — walk to a desk and fix, one by one!', {
+    this.add.text(30, 74, 'OFFICE HELP DESK — fix 5 cases → a 🤖 BOT joins you for 3 minutes!', {
       fontFamily: FONT_BODY, fontSize: '20px', color: hex(C.TEXT_DIM),
     });
     this.add.text(30, 612, 'WASD / arrows to move', {
@@ -143,6 +154,20 @@ export class OfficeHubScene extends Phaser.Scene {
 
     // player moves on real time — freeze/slow never traps the player
     this.guy.update(raw, this.playBounds);
+
+    // bot helpers (scaled time — they freeze with the office)
+    for (let i = this.bots.length - 1; i >= 0; i--) {
+      const bot = this.bots[i];
+      if (bot.isExpired()) {
+        this.addToast(`⏰ ${bot.name} LEFT THE OFFICE`, C.GREY);
+        bot.destroy();
+        this.bots.splice(i, 1);
+        continue;
+      }
+      bot.update(dt);
+    }
+    this.hud.setBots(this.bots.length);
+
     this.queue.sync(this.activeTickets());
   }
 
@@ -165,6 +190,10 @@ export class OfficeHubScene extends Phaser.Scene {
     const cow = this.desks[deskIndex];
     const t = cow.ticket;
     if (!t) return;
+    if (t.worker) {
+      this.addToast(`🤖 ${t.worker} IS ALREADY ON IT!`, C.BLUE);
+      return;
+    }
     this.serving = true;
     t.frozen = true; // patience pauses while the fix is open
     this.guy.moveTo(cow.serveX, cow.serveY, () => {
@@ -186,6 +215,9 @@ export class OfficeHubScene extends Phaser.Scene {
       this.spawnInterval = Math.max(3.5, 8 - this.completed * 0.4);
       this.hud.setScore(this.score);
       cow.celebrate();
+      this.recordWorker(this.playerName, res.points);
+      this.playerFixes++;
+      if (this.playerFixes % RECRUIT_EVERY === 0) this.recruitBot();
     } else {
       this.loseHeart();
     }
@@ -194,6 +226,59 @@ export class OfficeHubScene extends Phaser.Scene {
   private failTicket(cow: Coworker): void {
     cow.clearTicket();
     this.loseHeart();
+  }
+
+  // ---- bot helpers ----
+
+  private recruitBot(): void {
+    if (this.bots.length >= MAX_BOTS) {
+      this.addToast('🤖 BOT CREW FULL (MAX 4)', C.GREY);
+      return;
+    }
+    const index = this.bots.length + 1;
+    const bot = new BotHelper(this, index, {
+      getTarget: () => {
+        const open = this.desks.filter((d) => d.hasTicket() && !d.ticket!.worker && !d.ticket!.frozen);
+        return open.length ? Phaser.Utils.Array.GetRandom(open) : null;
+      },
+      onComplete: (cow, botName, quality) => this.botComplete(cow, botName, quality),
+    });
+    this.bots.push(bot);
+    this.addToast(`🤖 ${bot.name} JOINED FOR 3 MINUTES!`, C.GREEN);
+  }
+
+  private botComplete(cow: Coworker, botName: string, quality: number): void {
+    const t = cow.ticket;
+    if (!t || t.worker !== botName) return; // desk changed hands
+    const points = Math.round(t.def.basePoints * (0.5 + 0.5 * quality));
+    cow.clearTicket();
+    this.score += points;
+    this.completed++;
+    this.spawnInterval = Math.max(3.5, 8 - this.completed * 0.4);
+    this.hud.setScore(this.score);
+    cow.celebrate();
+    this.recordWorker(botName, points);
+  }
+
+  private recordWorker(name: string, points: number): void {
+    let stat = this.workerStats.find((s) => s.name === name);
+    if (!stat) {
+      stat = { name, fixes: 0, points: 0 };
+      this.workerStats.push(stat);
+    }
+    stat.fixes++;
+    stat.points += points;
+  }
+
+  private addToast(msg: string, fill: number): void {
+    const bg = this.add.rectangle(W / 2, 128, 560, 44, fill).setStrokeStyle(4, C.INK).setDepth(26);
+    const tx = this.add.text(W / 2, 128, msg, {
+      fontFamily: FONT_TITLE, fontSize: '11px', color: '#fffdf4',
+    }).setOrigin(0.5).setDepth(27);
+    this.tweens.add({
+      targets: [bg, tx], alpha: 0, delay: 1400, duration: 350,
+      onComplete: () => { bg.destroy(); tx.destroy(); },
+    });
   }
 
   private loseHeart(): void {
@@ -206,6 +291,7 @@ export class OfficeHubScene extends Phaser.Scene {
   private endShift(fired: boolean): void {
     if (this.gameOver) return;
     this.gameOver = true;
-    this.time.delayedCall(700, () => this.scene.start('GameOver', { score: this.score, fired }));
+    const stats = this.workerStats.map((s) => ({ ...s }));
+    this.time.delayedCall(700, () => this.scene.start('GameOver', { score: this.score, fired, stats }));
   }
 }

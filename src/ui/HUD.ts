@@ -7,6 +7,7 @@ export class HUD {
   private scoreText: Phaser.GameObjects.Text;
   private timeText: Phaser.GameObjects.Text;
   private speedText: Phaser.GameObjects.Text;
+  private botsText: Phaser.GameObjects.Text;
   private flashBg?: Phaser.GameObjects.Rectangle;
 
   constructor(private scene: Phaser.Scene) {
@@ -19,6 +20,9 @@ export class HUD {
       fontFamily: FONT_TITLE, fontSize: '15px', color: hex(C.RED),
     }).setOrigin(0.5).setDepth(6);
     this.speedText = scene.add.text(700, 30, 'SPD ×1.0', {
+      fontFamily: FONT_BODY, fontSize: '22px', color: hex(C.TEXT_DIM),
+    }).setOrigin(0.5).setDepth(6);
+    this.botsText = scene.add.text(790, 30, '🤖 0', {
       fontFamily: FONT_BODY, fontSize: '22px', color: hex(C.TEXT_DIM),
     }).setOrigin(0.5).setDepth(6);
   }
@@ -40,6 +44,10 @@ export class HUD {
 
   setSpeed(mult: number): void {
     this.speedText.setText(`SPD ×${mult.toFixed(1)}`);
+  }
+
+  setBots(count: number): void {
+    this.botsText.setText(`🤖 ${count}`);
   }
 
   /** red screen flash when a heart is lost */

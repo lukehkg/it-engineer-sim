@@ -34,6 +34,8 @@ export interface ActiveTicket {
   patienceMax: number;
   /** true while its mini-game is open (patience paused) */
   frozen: boolean;
+  /** name of the bot currently working on it (player fixes open a modal instead) */
+  worker?: string | null;
 }
 
 export interface MiniGameResult {
@@ -42,4 +44,12 @@ export interface MiniGameResult {
   points: number;
   quality: number;
 }
+
+/** per-worker (player or bot) fix tally for the "who fixed most" ranking */
+export interface WorkerStat {
+  name: string;
+  fixes: number;
+  points: number;
+}
+
 

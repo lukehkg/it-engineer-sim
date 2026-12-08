@@ -1,67 +1,64 @@
-import Phaser from 'phaser';
+﻿import Phaser from 'phaser';
+import { WorkerStat } from '../types';
 import { C, FONT_TITLE, FONT_BODY, hex } from '../ui/theme';
 
 const W = 960;
 const H = 640;
-const MAX_NAME = 10;
 const SCORES_KEY = 'it-sim-desk-scores';
 
-interface DeskScoreRow { name: string; points: number; at: number }
+/** persistent leaderboard row ??ranked by CASES FIXED */
+interface DeskScoreRow { name: string; fixes: number; points: number; at: number }
 
-/** Shift result: grade, local TOP 10 leaderboard, name entry. */
+/** Shift result: who fixed most cases (YOU vs the bots), persistent TOP 10. */
 export class GameOverScene extends Phaser.Scene {
   private score = 0;
   private fired = false;
   private viewOnly = false;
-  private name = '';
-  private nameText?: Phaser.GameObjects.Text;
-  private entryParts: Phaser.GameObjects.GameObject[] = [];
-  private keyHandler?: (e: KeyboardEvent) => void;
-  private blinkOn = true;
+  private stats: WorkerStat[] = [];
 
   constructor() {
     super('GameOver');
   }
 
-  init(data: { score?: number; fired?: boolean; viewOnly?: boolean }): void {
+  init(data: { score?: number; fired?: boolean; viewOnly?: boolean; stats?: WorkerStat[] }): void {
     this.score = Math.max(0, Math.round(data.score ?? 0));
     this.fired = Boolean(data.fired);
     this.viewOnly = Boolean(data.viewOnly);
-    this.name = (localStorage.getItem('it-sim-player') ?? '').slice(0, MAX_NAME);
-    this.entryParts = [];
-    this.keyHandler = undefined;
+    this.stats = Array.isArray(data.stats) ? data.stats : [];
   }
 
   create(): void {
     this.add.rectangle(W / 2, H / 2, W, H, C.CREAM);
     this.add.rectangle(W / 2, H / 2, W - 24, H - 24).setStrokeStyle(5, C.INK);
 
-    if (this.viewOnly) {
-      this.add.text(W / 2, 64, 'TOP 10 — OFFICE HELP DESK', {
-        fontFamily: FONT_TITLE, fontSize: '20px', color: hex(C.RED),
-      }).setOrigin(0.5).setShadow(4, 4, hex(C.INK));
+    const title = this.viewOnly ? 'TOP 10 ??MOST CASES FIXED' : 'WHO FIXED MOST?';
+    this.add.text(W / 2, 64, title, {
+      fontFamily: FONT_TITLE, fontSize: '20px', color: hex(C.RED),
+    }).setOrigin(0.5).setShadow(4, 4, hex(C.INK));
+
+    if (!this.viewOnly) {
+      this.add.text(W / 2, 106, this.fired ? 'Shift over!' : 'Shift complete!', {
+        fontFamily: FONT_BODY, fontSize: '24px', color: this.fired ? hex(C.RED) : hex(C.GREEN),
+      }).setOrigin(0.5);
+      const labelY = 150;
+      this.add.text(W / 2 - 80, labelY - 20, 'SCORE', {
+        fontFamily: FONT_TITLE, fontSize: '11px', color: hex(C.INK),
+      }).setOrigin(0.5);
+      this.add.text(W / 2 - 80, labelY + 16, String(this.score), {
+        fontFamily: FONT_TITLE, fontSize: '26px', color: hex(C.BLUE),
+      }).setOrigin(0.5);
+      this.add.text(W / 2 + 80, labelY - 20, 'GRADE', {
+        fontFamily: FONT_TITLE, fontSize: '11px', color: hex(C.INK),
+      }).setOrigin(0.5);
+      this.add.text(W / 2 + 80, labelY + 16, this.gradeFor(this.score), {
+        fontFamily: FONT_TITLE, fontSize: '30px', color: hex(C.RED),
+      }).setOrigin(0.5);
+
+      this.saveStats();
+      this.renderTable(210);
     } else {
-      const grade = this.gradeFor(this.score);
-      this.add.text(W / 2, 66, this.fired ? 'SHIFT OVER!' : 'SHIFT COMPLETE!', {
-        fontFamily: FONT_TITLE, fontSize: '22px', color: this.fired ? hex(C.RED) : hex(C.GREEN),
-      }).setOrigin(0.5).setShadow(4, 4, hex(C.INK));
-      this.add.text(W / 2 - 60, 130, 'SCORE', {
-        fontFamily: FONT_TITLE, fontSize: '11px', color: hex(C.INK),
-      }).setOrigin(0.5);
-      this.add.text(W / 2 - 60, 172, String(this.score), {
-        fontFamily: FONT_TITLE, fontSize: '30px', color: hex(C.BLUE),
-      }).setOrigin(0.5);
-      this.add.text(W / 2 + 80, 118, 'GRADE', {
-        fontFamily: FONT_TITLE, fontSize: '11px', color: hex(C.INK),
-      }).setOrigin(0.5);
-      this.add.text(W / 2 + 80, 172, grade, {
-        fontFamily: FONT_TITLE, fontSize: '34px', color: hex(C.RED),
-      }).setOrigin(0.5);
-
-      this.buildNameEntry();
+      this.renderTable(120);
     }
-
-    this.renderTable(this.viewOnly ? 120 : 260);
     this.makeBackButton();
   }
 
@@ -72,70 +69,44 @@ export class GameOverScene extends Phaser.Scene {
     return 'C';
   }
 
-  private buildNameEntry(): void {
-    const label = this.add.text(W / 2, 222, 'ENTER YOUR NAME FOR THE RANKING', {
-      fontFamily: FONT_TITLE, fontSize: '10px', color: hex(C.INK),
-    }).setOrigin(0.5);
-    this.nameText = this.add.text(W / 2, 262, '', {
-      fontFamily: FONT_TITLE, fontSize: '18px', color: hex(C.BLUE),
-    }).setOrigin(0.5);
-    const submitBtn = this.add.rectangle(W / 2, 322, 240, 52, C.GREEN).setStrokeStyle(4, C.INK)
-      .setInteractive({ useHandCursor: true });
-    submitBtn.on('pointerdown', () => this.submitAndShow());
-    const submitTx = this.add.text(W / 2, 322, 'SAVE MY SCORE', {
-      fontFamily: FONT_TITLE, fontSize: '12px', color: '#fffdf4',
-    }).setOrigin(0.5);
-    this.entryParts = [label, this.nameText, submitBtn, submitTx];
-    this.refreshName();
-
-    this.keyHandler = (e: KeyboardEvent) => {
-      if (/^[a-zA-Z0-9]$/.test(e.key) && this.name.length < MAX_NAME) {
-        this.name += e.key.toUpperCase();
-        this.refreshName();
-      } else if (e.key === 'Backspace') {
-        this.name = this.name.slice(0, -1);
-        this.refreshName();
-      } else if (e.key === 'Enter') {
-        this.submitAndShow();
-      }
-    };
-    window.addEventListener('keydown', this.keyHandler);
-    this.events.once('shutdown', () => {
-      if (this.keyHandler) window.removeEventListener('keydown', this.keyHandler);
-    });
-    // blink cursor
-    this.time.addEvent({
-      delay: 450, loop: true,
-      callback: () => {
-        if (this.nameText) {
-          this.blinkOn = !this.blinkOn;
-          this.refreshName();
-        }
-      },
-    });
-  }
-
-  private refreshName(): void {
-    const filled = this.name.padEnd(MAX_NAME, '_');
-    const cursor = this.blinkOn && this.name.length < MAX_NAME ? '|' : ' ';
-    this.nameText?.setText(filled.split('').join(' ') + cursor);
-  }
-
-  private submitAndShow(): void {
-    const name = (this.name || 'TRAINER').slice(0, MAX_NAME);
-    localStorage.setItem('it-sim-player', name);
+  /** merge this run's workers into the persistent TOP 10 (aggregated per worker, ranked by cases fixed) */
+  private saveStats(): void {
     let rows: DeskScoreRow[] = [];
     try {
       rows = JSON.parse(localStorage.getItem(SCORES_KEY) ?? '[]') as DeskScoreRow[];
     } catch { rows = []; }
-    rows.push({ name, points: this.score, at: Date.now() });
-    rows.sort((a, b) => b.points - a.points);
-    localStorage.setItem(SCORES_KEY, JSON.stringify(rows.slice(0, 10)));
-    this.entryParts.forEach((p) => p.destroy());
-    this.entryParts = [];
-    if (this.keyHandler) window.removeEventListener('keydown', this.keyHandler);
-    this.keyHandler = undefined;
-    this.renderTable(180);
+    // self-heal legacy data: collapse any duplicate-name rows first
+    const healed: DeskScoreRow[] = [];
+    for (const r of rows) {
+      if (!r || typeof r.name !== 'string') continue;
+      const ex = healed.find((m) => m.name === r.name);
+      const f = Number.isFinite(r.fixes) ? r.fixes : 0;
+      const p = Number.isFinite(r.points) ? r.points : 0;
+      if (ex) {
+        ex.fixes += f;
+        ex.points += p;
+      } else {
+        healed.push({ name: r.name, fixes: f, points: p, at: r.at });
+      }
+    }
+    rows = healed;
+    for (const s of this.stats) {
+      if (s.fixes <= 0 && s.points <= 0) continue;
+      const prev = rows.find((r) => r.name === s.name);
+      if (prev) {
+        prev.fixes += s.fixes;
+        prev.points += s.points;
+        prev.at = Date.now();
+      } else {
+        rows.push({ name: s.name, fixes: s.fixes, points: s.points, at: Date.now() });
+      }
+    }
+    rows = rows
+      .filter((r) => r && typeof r.name === 'string')
+      .map((r) => ({ ...r, fixes: Number.isFinite(r.fixes) ? r.fixes : 0 }))
+      .sort((a, b) => b.fixes - a.fixes || b.points - a.points)
+      .slice(0, 10);
+    localStorage.setItem(SCORES_KEY, JSON.stringify(rows));
   }
 
   private renderTable(yTop: number): void {
@@ -145,6 +116,17 @@ export class GameOverScene extends Phaser.Scene {
     } catch { rows = []; }
     rows = rows.slice(0, 10);
 
+    // column headers
+    this.add.text(W / 2 - 215, yTop - 24, 'WORKER', {
+      fontFamily: FONT_TITLE, fontSize: '9px', color: hex(C.TEXT_DIM),
+    }).setOrigin(0, 0.5);
+    this.add.text(W / 2 + 180, yTop - 24, 'CASES', {
+      fontFamily: FONT_TITLE, fontSize: '9px', color: hex(C.TEXT_DIM),
+    }).setOrigin(1, 0.5);
+    this.add.text(W / 2 + 300, yTop - 24, 'PTS', {
+      fontFamily: FONT_TITLE, fontSize: '9px', color: hex(C.TEXT_DIM),
+    }).setOrigin(1, 0.5);
+
     if (rows.length === 0) {
       this.add.text(W / 2, yTop + 120, 'NO SCORES YET - FIX SOME TICKETS!', {
         fontFamily: FONT_TITLE, fontSize: '13px', color: hex(C.TEXT_DIM),
@@ -153,7 +135,7 @@ export class GameOverScene extends Phaser.Scene {
     }
     const medals = [0xf2b134, 0xb9a98e, 0xd98e5a];
     rows.forEach((row, i) => {
-      const y = yTop + 30 + i * 40;
+      const y = yTop + 10 + i * 40;
       const g = this.add.graphics();
       g.fillStyle(C.INK, 0.30);
       g.fillRect(W / 2 - 320 + 4, y - 17 + 4, 640, 34);
@@ -170,6 +152,9 @@ export class GameOverScene extends Phaser.Scene {
       this.add.text(W / 2 - 215, y, row.name, {
         fontFamily: FONT_BODY, fontSize: '26px', color: hex(C.INK),
       }).setOrigin(0, 0.5);
+      this.add.text(W / 2 + 180, y, `${row.fixes ?? 0}`, {
+        fontFamily: FONT_TITLE, fontSize: '14px', color: hex(C.GREEN),
+      }).setOrigin(1, 0.5);
       this.add.text(W / 2 + 300, y, `${row.points}`, {
         fontFamily: FONT_TITLE, fontSize: '13px', color: hex(C.RED),
       }).setOrigin(1, 0.5);
