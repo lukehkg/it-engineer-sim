@@ -1,14 +1,18 @@
----
-title: IT Engineer Sim
-emoji: 🖥️
-colorFrom: blue
-colorTo: green
-pinned: false
----
-
 # 🖥️ IT Engineer Sim — Office Help Desk
 
-**Cooking Mama-style office IT repair game.** Everyone in the office needs IT help — fix tickets one by one before your hearts run out!
+**Cooking Mama-style office IT repair game.** Everyone in the office needs IT help — fix tickets one by one before your hearts run out! Fix **5 cases** and a **🤖 BOT helper joins you for 3 minutes**.
+
+📄 **License:** MIT — you are free to **copy, download, modify, share, and play offline**. See [LICENSE](LICENSE).
+
+---
+
+## Screenshots
+
+| Menu | Office + Bot Helper |
+|------|---------------------|
+| ![Menu](docs/screenshots/01-menu.jpeg) | ![Office](docs/screenshots/02-office-bot.jpeg) |
+| **Fix Mini-Game** | **Who Fixed Most?** |
+| ![Mini-game](docs/screenshots/03-minigame.jpeg) | ![Ranking](docs/screenshots/04-ranking.jpeg) |
 
 ---
 
@@ -85,9 +89,21 @@ Without `ZAI_API_KEY` the game still runs — the hint endpoint falls back to bu
 - ❄️ / 🐢 golden buttons freeze or slow the whole office — 25s shared cooldown.
 - 3 hearts, 5:00 shift. Survive it, then claim your TOP 10 spot.
 
-## Deploy
+## Play Offline 🎒
 
-Docker deployment is configured in `Dockerfile` + `docker-compose.yml` (port 7860).
+The game is **fully self-contained** — copy it anywhere and play without internet:
+
+1. **Download:** on GitHub click **Code → Download ZIP** (or `git clone https://github.com/lukehkg/it-engineer-sim.git`).
+2. **Run** — pick one:
+   - **Node.js (v22+):** `npm install` → `npm run build` → `npm start` → open http://localhost:7860
+   - **Docker:** `docker compose up --build -d` → open http://localhost:7860
+3. **No API key needed.** Without a z.ai key the hint button falls back to built-in tips, and your TOP 10 leaderboard is saved in your browser (localStorage) — everything works 100% offline after build.
+
+You may copy the game to USB sticks, shared drives, or kiosk machines, modify it, and share it — MIT license covers all of it. Please keep the copyright notice.
+
+## License
+
+Released under the **[MIT License](LICENSE)** — free to copy, download, modify, distribute, and play offline, for personal or commercial use. Just keep the copyright notice.
 
 ## Roadmap
 
@@ -96,4 +112,5 @@ Docker deployment is configured in `Dockerfile` + `docker-compose.yml` (port 786
 - [ ] GLM-generated dynamic tickets
 
 ---
+
 _Built with GLM Flash (z.ai) + Cline — see [log.md](log.md) for the full development history._
