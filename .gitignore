@@ -5,3 +5,4 @@ dist/
 data/
 !src/data/
 *.log
+verify-*.jpeg
