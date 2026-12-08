@@ -55,3 +55,10 @@
 - **Docs scrub:** removed all deploy-platform mentions from `README.md` (incl. front-matter) and `.env.example`; GitHub-facing README now links only the GitHub repo.
 - **GitHub:** pushed to https://github.com/lukehkg/it-engineer-sim (public).
 - **Verified live:** BOT-1 recruited → walked → fixed autonomously (93 pts) → stats + rank table correct; leaderboard aggregation clean after self-heal (LUKE 16f vs BOT-1 12f, no duplicates).
+
+## 2026-12-08 — v2.1.1: layout fixes
+
+- **Caption overlap:** "OFFICE HELP DESK — fix 5 cases…" was hidden behind the golden buttons + HUD panel → moved beside/below them (`x210, y80`), text shortened.
+- **Patience bar overlap:** bar covered the speech-bubble tail → moved down to `y-72` (between tail and coworker head).
+- **Bubble readability:** bubbles widened `124×48 → 140×52`, label wrap width `74 → 88` — ticket names no longer wrap awkwardly.
+- Fixed screenshot committed; verified live on game.ai-daily.uk (new bundle index-D0yxWJr4.js contains all fixes).
