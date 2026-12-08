@@ -78,9 +78,9 @@ export class OfficeHubScene extends Phaser.Scene {
     this.golden = new GoldenButtons(this);
     this.queue = new TicketQueue(this, (deskIndex) => this.serve(deskIndex));
 
-    this.add.text(30, 74, 'OFFICE HELP DESK — fix 5 cases → a 🤖 BOT joins you for 3 minutes!', {
+    this.add.text(210, 80, 'OFFICE HELP DESK — fix 5 cases → 🤖 BOT joins for 3 min!', {
       fontFamily: FONT_BODY, fontSize: '20px', color: hex(C.TEXT_DIM),
-    });
+    }).setOrigin(0, 0.5);
     this.add.text(30, 612, 'WASD / arrows to move', {
       fontFamily: FONT_BODY, fontSize: '18px', color: hex(C.TEXT_DIM),
     });

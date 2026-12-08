@@ -1,0 +1,6 @@
+asset: assets/index-F1Ccctkl.js
+bundle: 2327 bytes
+has bots: False
+has rank: False
+https://game.ai-daily.uk/assets/index-F1Ccctkl.js -> HTTP 200, 1516828 bytes
+https://uklukie-ai-game-engineer.hf.space/assets/index-F1Ccctkl.js -> HTTP 200, 1516828 bytes

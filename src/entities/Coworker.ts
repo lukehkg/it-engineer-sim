@@ -80,10 +80,10 @@ export class Coworker {
     tail.fillTriangle(bx - 8, by + 24, bx + 8, by + 24, bx, by + 36);
     tail.lineStyle(3, C.INK, 1);
     tail.strokeTriangle(bx - 8, by + 24, bx + 8, by + 24, bx, by + 36);
-    const bg = this.scene.add.rectangle(bx, by, 124, 48, C.CREAM).setStrokeStyle(3, C.INK);
-    const emoji = this.scene.add.text(bx - 40, by, def.emoji, { fontSize: '24px' }).setOrigin(0.5);
-    const label = this.scene.add.text(bx + 12, by, def.request, {
-      fontFamily: FONT_TITLE, fontSize: '8px', color: hex(C.INK), wordWrap: { width: 74 },
+    const bg = this.scene.add.rectangle(bx, by, 140, 52, C.CREAM).setStrokeStyle(3, C.INK);
+    const emoji = this.scene.add.text(bx - 46, by, def.emoji, { fontSize: '24px' }).setOrigin(0.5);
+    const label = this.scene.add.text(bx + 16, by, def.request, {
+      fontFamily: FONT_TITLE, fontSize: '8px', color: hex(C.INK), wordWrap: { width: 88 },
     }).setOrigin(0.5);
     this.patienceBar = this.scene.add.graphics();
     this.bubbleParts = [tail, bg, emoji, label, this.patienceBar];
@@ -97,7 +97,7 @@ export class Coworker {
 
   private drawPatience(frac: number): void {
     const bx = this.x - 42;
-    const by = this.y - 86;
+    const by = this.y - 72;
     this.patienceBar.clear();
     this.patienceBar.fillStyle(C.INK, 1);
     this.patienceBar.fillRect(bx - 1, by - 1, 86, 10);
