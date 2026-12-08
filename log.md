@@ -42,3 +42,16 @@
 ### Deploy
 - Pushed to HF `uklukie/ai-game-engineer` → live verify.
 - **Deploy lesson:** `.gitignore` rule `data/` (server scores) also silently excluded `src/data/tickets.ts` from the push → HF build failed (`Could not resolve "../data/tickets"`). Fix: add `!src/data/` exception. Local Docker worked because nothing ignores files locally — always check the Space build log, not just local.
+- **Deploy lesson 2:** PowerShell multi-line commit message broke command parsing → commit was created BEFORE the new file was fully copied into the deploy clone; `Copy-Item -Recurse -Force` dir-merge also silently skipped the new `src/entities/BotHelper.ts`. Fix: robocopy /MIR for deploy clones + single-line commit messages + always `git cat-file -e HEAD:<newfile>` before pushing.
+
+## 2026-12-08 — v2.1: Bot Helpers + fix-count ranking
+
+- **New feature:** every **5 player-fixed cases** recruits a **🤖 BOT helper for 3 minutes** (max 4 concurrent, BOT-1..BOT-4).
+  - `src/entities/BotHelper.ts` — walks to unclaimed tickets, 4s work bar, completes at 85% quality; name tag floats over the robot; join/leave toasts.
+  - Tickets claimed by a bot are locked (player gets "BOT-1 IS ALREADY ON IT!").
+  - Bots use scaled time (freeze/slow pause them); the 3-minute lifetime is real time.
+- **Ranking = who fixed most cases:** GameOver now shows "WHO FIXED MOST?" — CASES fixed per worker (player name vs BOT-1..4) + points, sorted by cases. Persistent local TOP 10 aggregated per worker, with legacy-data self-heal (duplicate names merged).
+- HUD: 🤖 bot counter badge.
+- **Docs scrub:** removed all deploy-platform mentions from `README.md` (incl. front-matter) and `.env.example`; GitHub-facing README now links only the GitHub repo.
+- **GitHub:** pushed to https://github.com/lukehkg/it-engineer-sim (public).
+- **Verified live:** BOT-1 recruited → walked → fixed autonomously (93 pts) → stats + rank table correct; leaderboard aggregation clean after self-heal (LUKE 16f vs BOT-1 12f, no duplicates).
