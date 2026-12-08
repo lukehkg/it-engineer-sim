@@ -1,3 +1,0 @@
-asset: assets/index-F1Ccctkl.js (relative: True)
-bundle size: 1516653
-has game: True

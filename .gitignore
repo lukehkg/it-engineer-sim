@@ -6,3 +6,7 @@ data/
 !src/data/
 *.log
 verify-*.jpeg
+run-status.txt
+push-ok.txt
+dns-check.txt
+build-check.txt
