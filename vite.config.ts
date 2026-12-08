@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  // relative base → works on GitHub Pages subpath AND on the custom domain root
+  base: './',
   build: {
     outDir: 'dist/client',
     chunkSizeWarningLimit: 2000,

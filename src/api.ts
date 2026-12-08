@@ -8,7 +8,8 @@ export interface HintRequest {
 
 export async function getHint(req: HintRequest): Promise<string> {
   try {
-    const r = await fetch('/api/hint', {
+    // relative → works on the Node server AND on static hosting (404 → fallback)
+    const r = await fetch('api/hint', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(req),
