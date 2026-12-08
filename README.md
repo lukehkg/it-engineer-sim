@@ -1,5 +1,7 @@
 # 🖥️ IT Engineer Sim — Office Help Desk
 
+🎮 **Play now:** [https://game.ai-daily.uk/](https://game.ai-daily.uk/)
+
 **Cooking Mama-style office IT repair game.** Everyone in the office needs IT help — fix tickets one by one before your hearts run out! Fix **5 cases** and a **🤖 BOT helper joins you for 3 minutes**.
 
 📄 **License:** MIT — you are free to **copy, download, modify, share, and play offline**. See [LICENSE](LICENSE).
