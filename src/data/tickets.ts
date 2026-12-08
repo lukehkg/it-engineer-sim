@@ -1,0 +1,127 @@
+import { TicketDef } from '../types';
+import { C } from '../ui/theme';
+
+/** The office help-desk ticket pool — Cooking Mama style step sequences. */
+export const TICKETS: TicketDef[] = [
+  {
+    id: 'give-mouse',
+    coworker: 'SARAH',
+    request: 'GIVE MOUSE',
+    emoji: '🖱️',
+    accent: C.GREEN,
+    basePoints: 100,
+    steps: [
+      { label: 'Grab the spare mouse', type: 'click', icon: '🖱️', timeLimitSec: 6 },
+      { label: 'Plug the USB into the PC', type: 'click', icon: '🔌', timeLimitSec: 6 },
+      {
+        label: 'The cursor will not move. Why?',
+        type: 'choose',
+        icon: '❓',
+        options: ['USB port is fine — try again', 'It was plugged into the monitor', 'Remove the keyboard first'],
+        correct: 1,
+        timeLimitSec: 8,
+      },
+    ],
+  },
+  {
+    id: 'set-wifi',
+    coworker: 'MIKE',
+    request: 'SET WI-FI',
+    emoji: '📶',
+    accent: C.BLUE,
+    basePoints: 120,
+    steps: [
+      { label: 'Check the router lights', type: 'click', icon: '📡', timeLimitSec: 6 },
+      { label: 'Open the Wi-Fi list on the PC', type: 'click', icon: '📶', timeLimitSec: 6 },
+      {
+        label: 'Which Wi-Fi security is the strong one?',
+        type: 'choose',
+        icon: '🔒',
+        options: ['WEP', 'Open network', 'WPA2/WPA3'],
+        correct: 2,
+        timeLimitSec: 8,
+      },
+    ],
+  },
+  {
+    id: 'plug-cable',
+    coworker: 'ANNA',
+    request: 'PLUG CABLE',
+    emoji: '🔌',
+    accent: C.YELLOW,
+    basePoints: 110,
+    steps: [
+      { label: 'Pick the RJ-45 Ethernet cable', type: 'click', icon: '🟡', timeLimitSec: 6 },
+      { label: 'Click it into the PC network port', type: 'click', icon: '🔌', timeLimitSec: 6 },
+      {
+        label: 'No link light. What do you check NEXT?',
+        type: 'choose',
+        icon: '💡',
+        options: ['The other end at the switch', 'Buy a faster PC', 'Unplug the monitor'],
+        correct: 0,
+        timeLimitSec: 8,
+      },
+    ],
+  },
+  {
+    id: 'restart-pc',
+    coworker: 'JAY',
+    request: 'RESTART PC',
+    emoji: '🖥️',
+    accent: C.PURPLE,
+    basePoints: 90,
+    steps: [
+      { label: 'Save the open document', type: 'click', icon: '💾', timeLimitSec: 6 },
+      { label: 'Restart, do NOT hold the power button', type: 'click', icon: '🖥️', timeLimitSec: 6 },
+      {
+        label: 'Proper way to restart Windows?',
+        type: 'choose',
+        icon: '🔁',
+        options: ['Unplug the PC', 'Start → Restart', 'Pull the cable'],
+        correct: 1,
+        timeLimitSec: 8,
+      },
+    ],
+  },
+  {
+    id: 'fix-printer',
+    coworker: 'ROSE',
+    request: 'FIX PRINTER',
+    emoji: '🖨️',
+    accent: C.TEAL,
+    basePoints: 130,
+    steps: [
+      { label: 'Open the paper tray', type: 'click', icon: '🖨️', timeLimitSec: 6 },
+      { label: 'Pull out the jammed paper', type: 'click', icon: '📄', timeLimitSec: 6 },
+      {
+        label: 'Shared printer on server "SRV1" is reached as...',
+        type: 'choose',
+        icon: '🌐',
+        options: ['C:\\Printer', '\\\\SRV1\\PrinterName', 'http://printer'],
+        correct: 1,
+        timeLimitSec: 8,
+      },
+    ],
+  },
+  {
+    id: 'server-fire',
+    coworker: 'BOSS',
+    request: 'SERVER ON FIRE!',
+    emoji: '🔥',
+    accent: C.RED,
+    basePoints: 200,
+    steps: [
+      { label: 'GRAB THE EXTINGUISHER — kill the fire!', type: 'click', icon: '🧯', timeLimitSec: 5 },
+      { label: 'Unplug the burned PSU', type: 'click', icon: '⚡', timeLimitSec: 6 },
+      { label: 'Slot the spare PSU and power on', type: 'click', icon: '🖥️', timeLimitSec: 6 },
+      {
+        label: 'Which part most likely caused the fire?',
+        type: 'choose',
+        icon: '🔥',
+        options: ['The RAM', 'The failed PSU', 'The keyboard'],
+        correct: 1,
+        timeLimitSec: 8,
+      },
+    ],
+  },
+];
