@@ -3,6 +3,7 @@ import { MenuScene } from './scenes/MenuScene';
 import { OfficeHubScene } from './scenes/OfficeHubScene';
 import { FixMiniGameScene } from './scenes/FixMiniGameScene';
 import { GameOverScene } from './scenes/GameOverScene';
+import { QuizScene } from './scenes/QuizScene';
 
 // expose for automated testing / debugging
 declare global {
@@ -26,7 +27,7 @@ Promise.all([
         mode: Phaser.Scale.FIT,
         autoCenter: Phaser.Scale.CENTER_BOTH,
       },
-      scene: [MenuScene, OfficeHubScene, FixMiniGameScene, GameOverScene],
+      scene: [MenuScene, OfficeHubScene, FixMiniGameScene, GameOverScene, QuizScene],
     });
   });
 

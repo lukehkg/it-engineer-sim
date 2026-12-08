@@ -52,4 +52,14 @@ export interface WorkerStat {
   points: number;
 }
 
+/** AI-generated (or fallback) multiple-choice quiz question */
+export interface QuizQuestion {
+  question: string;
+  choices: string[];
+  /** index of the correct choice */
+  answer: number;
+  explain: string;
+}
+
+
 

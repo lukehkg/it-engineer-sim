@@ -52,6 +52,18 @@ export class MenuScene extends Phaser.Scene {
       fontFamily: FONT_BODY, fontSize: '22px', color: hex(C.TEXT_DIM),
     }).setOrigin(0.5);
 
+    // AI quiz practice button
+    const quizShadow = this.add.rectangle(W / 2 + 5, 400 + 5, 620, 56, C.INK, 0.4);
+    const quiz = this.add.rectangle(W / 2, 400, 620, 56, C.PURPLE).setStrokeStyle(4, C.INK)
+      .setInteractive({ useHandCursor: true });
+    this.add.text(W / 2, 400, '🧠 AI QUIZ — pick a topic, answer AI-written questions', {
+      fontFamily: FONT_BODY, fontSize: '24px', color: '#fffdf4',
+    }).setOrigin(0.5);
+    quiz.on('pointerdown', () => this.scene.start('Quiz'));
+    quiz.on('pointerover', () => quiz.setFillStyle(0xa685d6));
+    quiz.on('pointerout', () => quiz.setFillStyle(C.PURPLE));
+    void quizShadow;
+
     // name plate + editor
     this.buildNamePlate();
 
